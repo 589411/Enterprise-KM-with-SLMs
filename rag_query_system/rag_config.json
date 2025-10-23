@@ -1,0 +1,48 @@
+{
+    "rag_system": {
+        "chunk_size": 500,
+        "chunk_overlap": 50,
+        "max_chunks_per_query": 5,
+        "similarity_threshold": 0.7
+    },
+    "embedding_model": {
+        "api_base": "http://127.0.0.1:1234/v1",
+        "model_name": "text-embedding-nomic-embed-text-v1.5",
+        "dimensions": 768,
+        "max_tokens": 8192,
+        "api_key": null
+    },
+    "llm_model": {
+        "api_base": "http://127.0.0.1:1234/v1",
+        "model_name": "qwen/qwen3-30b-a3b",
+        "temperature": 0.1,
+        "max_tokens": 2048,
+        "api_key": null
+    },
+    "vector_store": {
+        "type": "chromadb",
+        "persist_directory": "./chroma_db",
+        "collection_name": "vault_embeddings",
+        "distance_metric": "cosine",
+        "clear_before_index": true
+    },
+    "query_settings": {
+        "enable_conversation_memory": true,
+        "max_conversation_turns": 10,
+        "include_source_references": true,
+        "enable_related_concepts": true
+    },
+    "vault_processing": {
+        "priority_folders": [
+            "01-概念",
+            "02-重點整理",
+            "00-索引"
+        ],
+        "exclude_folders": [
+            ".obsidian",
+            ".trash"
+        ],
+        "preserve_links": true,
+        "extract_metadata": true
+    }
+}

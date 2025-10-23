@@ -1,0 +1,44 @@
+# 企業知識管理系統 - 統一依賴清單
+
+# === 核心依賴 ===
+requests>=2.31.0
+pathlib2>=2.3.7
+pyyaml>=6.0
+
+# === 文檔處理 ===
+python-docx>=0.8.11
+PyMuPDF>=1.23.0
+beautifulsoup4>=4.12.0
+openpyxl>=3.1.0
+lxml>=4.9.0
+
+# === OCR 相關依賴 ===
+easyocr>=1.7.0
+pytesseract>=0.3.10
+
+# === RAG 和向量處理 ===
+chromadb>=0.4.0
+numpy>=1.24.0
+sentence-transformers>=2.2.0
+
+# === 數據處理 ===
+pandas>=2.0.0
+sqlite3
+
+# === 微調和 AI 處理 ===
+torch>=2.0.0
+transformers>=4.30.0
+datasets>=2.14.0
+
+# === 網頁處理 ===
+flask>=2.3.0
+gradio>=3.40.0
+
+# === 工具類 ===
+tqdm>=4.65.0
+python-dateutil>=2.8.0
+pillow>=10.0.0
+
+# === 開發和測試 ===
+pytest>=7.4.0
+black>=23.0.0

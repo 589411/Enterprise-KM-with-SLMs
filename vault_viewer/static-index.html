@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>企業知識庫檢視器</title>
+    <style>
+        :root {
+            --primary-color: #6366f1;
+            --bg-color: #1e1e1e;
+            --surface-color: #2d2d2d;
+            --text-color: #e4e4e7;
+            --text-muted: #a1a1aa;
+            --border-color: #404040;
+            --accent-bg: #3f3f46;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+        }
+
+        .app-container {
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .sidebar {
+            width: 300px;
+            background: var(--surface-color);
+            border-right: 1px solid var(--border-color);
+            overflow-y: auto;
+            flex-shrink: 0;
+        }
+
+        .sidebar-header {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .project-selector {
+            width: 100%;
+            padding: 0.5rem;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            background: var(--bg-color);
+            color: var(--text-color);
+            font-size: 0.9rem;
+        }
+
+        .file-tree {
+            padding: 1rem;
+        }
+
+        .tree-section {
+            margin-bottom: 1.5rem;
+        }
+
+        .tree-header {
+            display: flex;
+            align-items: center;
+            padding: 0.5rem;
+            font-weight: 600;
+            color: var(--primary-color);
+            cursor: pointer;
+            border-radius: 4px;
+            transition: background-color 0.2s;
+        }
+
+        .tree-header:hover {
+            background: var(--accent-bg);
+        }
+
+        .tree-items {
+            margin-left: 1rem;
+            margin-top: 0.5rem;
+        }
+
+        .tree-item {
+            display: flex;
+            align-items: center;
+            padding: 0.4rem 0.5rem;
+            cursor: pointer;
+            border-radius: 4px;
+            font-size: 0.9rem;
+            transition: background-color 0.2s;
+        }
+
+        .tree-item:hover {
+            background: var(--accent-bg);
+        }
+
+        .tree-item.active {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .tree-item-icon {
+            margin-right: 0.5rem;
+            font-size: 0.8rem;
+        }
+
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .content-header {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border-color);
+            background: var(--surface-color);
+        }
+
+        .document-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .content-area {
+            flex: 1;
+            padding: 2rem;
+            overflow-y: auto;
+            background: var(--bg-color);
+        }
+
+        .document-content {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .markdown-content h1,
+        .markdown-content h2,
+        .markdown-content h3 {
+            margin: 1.5rem 0 1rem 0;
+            color: var(--text-color);
+        }
+
+        .markdown-content h1 {
+            font-size: 2rem;
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 0.5rem;
+        }
+
+        .markdown-content h2 {
+            font-size: 1.5rem;
+        }
+
+        .markdown-content h3 {
+            font-size: 1.2rem;
+        }
+
+        .markdown-content p {
+            margin-bottom: 1rem;
+        }
+
+        .markdown-content ul,
+        .markdown-content ol {
+            margin: 1rem 0;
+            padding-left: 2rem;
+        }
+
+        .markdown-content li {
+            margin-bottom: 0.5rem;
+        }
+
+        .markdown-content code {
+            background: var(--accent-bg);
+            padding: 0.2rem 0.4rem;
+            border-radius: 3px;
+            font-family: 'Monaco', 'Menlo', monospace;
+            font-size: 0.9rem;
+        }
+
+        .markdown-content pre {
+            background: var(--accent-bg);
+            padding: 1rem;
+            border-radius: 6px;
+            overflow-x: auto;
+            margin: 1rem 0;
+        }
+
+        .markdown-content pre code {
+            background: none;
+            padding: 0;
+        }
+
+        .internal-link {
+            color: var(--primary-color);
+            text-decoration: none;
+            cursor: pointer;
+            border-bottom: 1px dotted var(--primary-color);
+        }
+
+        .internal-link:hover {
+            text-decoration: underline;
+        }
+
+        .loading {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 200px;
+            font-size: 1.1rem;
+            color: var(--text-muted);
+        }
+
+        .error {
+            background: #dc2626;
+            color: white;
+            padding: 1rem;
+            border-radius: 6px;
+            margin: 1rem 0;
+        }
+
+        .welcome-message {
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .welcome-message h2 {
+            margin-bottom: 1rem;
+            color: var(--primary-color);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin: 2rem 0;
+        }
+
+        .stat-card {
+            background: var(--accent-bg);
+            padding: 1rem;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .stat-card h3 {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-card .value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <h2>📚 企業知識庫</h2>
+                <select id="project-select" class="project-selector">
+                    <option value="">選擇專案</option>
+                </select>
+            </div>
+            <div class="file-tree">
+                <div class="tree-section">
+                    <div class="tree-header" onclick="toggleSection('index')">
+                        📋 索引文件
+                    </div>
+                    <div class="tree-items" id="index-items"></div>
+                </div>
+                <div class="tree-section">
+                    <div class="tree-header" onclick="toggleSection('concepts')">
+                        💡 概念文件
+                    </div>
+                    <div class="tree-items" id="concepts-items"></div>
+                </div>
+                <div class="tree-section">
+                    <div class="tree-header" onclick="toggleSection('summaries')">
+                        📝 重點整理
+                    </div>
+                    <div class="tree-items" id="summaries-items"></div>
+                </div>
+                <div class="tree-section">
+                    <div class="tree-header" onclick="toggleSection('original')">
+                        📄 原始文件
+                    </div>
+                    <div class="tree-items" id="original-items"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="content-header">
+                <div class="document-title" id="document-title">企業知識庫檢視器</div>
+            </div>
+            <div class="content-area">
+                <div class="document-content" id="document-content">
+                    <div class="welcome-message">
+                        <h2>歡迎使用企業知識庫檢視器</h2>
+                        <p>請選擇一個專案開始瀏覽知識庫內容</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 載入資料檔案 -->
+    <script src="vault-data.js"></script>
+    <script>
+        class StaticVaultViewer {
+            constructor() {
+                this.currentProject = null;
+                this.currentVault = null;
+                this.currentFile = null;
+                this.init();
+            }
+
+            init() {
+                this.loadProjects();
+                this.setupEventListeners();
+            }
+
+            loadProjects() {
+                const selector = document.getElementById('project-select');
+                
+                if (window.PROJECTS_DATA) {
+                    window.PROJECTS_DATA.forEach(project => {
+                        const option = document.createElement('option');
+                        option.value = project.name;
+                        option.textContent = `${project.displayName} (${project.fileCount} 個檔案)`;
+                        selector.appendChild(option);
+                    });
+                } else {
+                    console.error('無法載入專案資料');
+                }
+            }
+
+            setupEventListeners() {
+                const selector = document.getElementById('project-select');
+                selector.addEventListener('change', (e) => {
+                    if (e.target.value) {
+                        this.loadProject(e.target.value);
+                    }
+                });
+            }
+
+            loadProject(projectName) {
+                this.currentProject = projectName;
+                
+                if (window.VAULT_DATA && window.VAULT_DATA[projectName]) {
+                    this.currentVault = window.VAULT_DATA[projectName];
+                    this.populateFileTree();
+                    this.showWelcomeContent();
+                } else {
+                    this.showError(`無法載入專案 ${projectName}`);
+                }
+            }
+
+            populateFileTree() {
+                const files = this.currentVault.files;
+                
+                // 按類型分組檔案
+                const groupedFiles = {
+                    index: files.filter(f => f.type === 'index'),
+                    concept: files.filter(f => f.type === 'concept'),
+                    summary: files.filter(f => f.type === 'summary'),
+                    document: files.filter(f => f.type === 'document' || f.type === 'other')
+                };
+
+                this.populateTreeSection('index-items', groupedFiles.index, '📋');
+                this.populateTreeSection('concepts-items', groupedFiles.concept, '💡');
+                this.populateTreeSection('summaries-items', groupedFiles.summary, '📝');
+                this.populateTreeSection('original-items', groupedFiles.document, '📄');
+            }
+
+            populateTreeSection(containerId, files, icon) {
+                const container = document.getElementById(containerId);
+                container.innerHTML = '';
+
+                files.forEach(file => {
+                    const item = document.createElement('div');
+                    item.className = 'tree-item';
+                    item.dataset.fileId = file.id;
+                    
+                    item.innerHTML = `
+                        <span class="tree-item-icon">${icon}</span>
+                        <span class="tree-item-name">${file.title}</span>
+                    `;
+                    
+                    item.addEventListener('click', () => {
+                        this.selectFile(file.id);
+                    });
+                    
+                    container.appendChild(item);
+                });
+            }
+
+            selectFile(fileId) {
+                // 更新UI狀態
+                document.querySelectorAll('.tree-item').forEach(item => {
+                    item.classList.remove('active');
+                });
+                
+                const selectedItem = document.querySelector(`[data-file-id="${fileId}"]`);
+                if (selectedItem) {
+                    selectedItem.classList.add('active');
+                }
+
+                // 載入檔案內容
+                const file = this.currentVault.files.find(f => f.id === fileId);
+                if (file) {
+                    this.displayFileContent(file);
+                }
+            }
+
+            displayFileContent(file) {
+                const titleElement = document.getElementById('document-title');
+                const contentElement = document.getElementById('document-content');
+                
+                titleElement.textContent = file.title;
+                
+                // 渲染 Markdown 內容
+                const htmlContent = this.renderMarkdown(file.content);
+                contentElement.innerHTML = htmlContent;
+                
+                // 處理內部連結
+                this.processInternalLinks(contentElement);
+            }
+
+            renderMarkdown(content) {
+                // 簡單的 Markdown 渲染
+                let html = content;
+                
+                // 標題
+                html = html.replace(/^### (.*$)/gim, '<h3>$1</h3>');
+                html = html.replace(/^## (.*$)/gim, '<h2>$1</h2>');
+                html = html.replace(/^# (.*$)/gim, '<h1>$1</h1>');
+                
+                // 粗體和斜體
+                html = html.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+                html = html.replace(/\*(.*?)\*/g, '<em>$1</em>');
+                
+                // 程式碼
+                html = html.replace(/`([^`]+)`/g, '<code>$1</code>');
+                
+                // 連結
+                html = html.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank">$1</a>');
+                
+                // 清單
+                html = html.replace(/^\- (.*$)/gim, '<li>$1</li>');
+                html = html.replace(/^\d+\. (.*$)/gim, '<li>$1</li>');
+                
+                // 包裝清單
+                html = html.replace(/(<li>.*<\/li>)/gs, '<ul>$1</ul>');
+                
+                // 段落
+                html = html.split('\n\n').map(paragraph => {
+                    if (paragraph.trim() && 
+                        !paragraph.includes('<h1>') && 
+                        !paragraph.includes('<h2>') && 
+                        !paragraph.includes('<h3>') &&
+                        !paragraph.includes('<ul>') &&
+                        !paragraph.includes('<li>')) {
+                        return `<p>${paragraph.trim()}</p>`;
+                    }
+                    return paragraph;
+                }).join('\n\n');
+                
+                return `<div class="markdown-content">${html}</div>`;
+            }
+
+            processInternalLinks(container) {
+                // 處理 [[連結]] 格式
+                const linkRegex = /\[\[([^\]]+)\]\]/g;
+                const walker = document.createTreeWalker(
+                    container,
+                    NodeFilter.SHOW_TEXT,
+                    null,
+                    false
+                );
+
+                const textNodes = [];
+                let node;
+                while (node = walker.nextNode()) {
+                    if (linkRegex.test(node.textContent)) {
+                        textNodes.push(node);
+                    }
+                }
+
+                textNodes.forEach(textNode => {
+                    const html = textNode.textContent.replace(linkRegex, (match, linkText) => {
+                        const [target, display] = linkText.split('|');
+                        const displayText = display || target;
+                        return `<span class="internal-link" data-target="${target.trim()}">${displayText.trim()}</span>`;
+                    });
+
+                    const tempDiv = document.createElement('div');
+                    tempDiv.innerHTML = html;
+                    
+                    while (tempDiv.firstChild) {
+                        textNode.parentNode.insertBefore(tempDiv.firstChild, textNode);
+                    }
+                    textNode.remove();
+                });
+
+                // 添加點擊事件
+                container.querySelectorAll('.internal-link').forEach(link => {
+                    link.addEventListener('click', (e) => {
+                        const target = e.target.dataset.target;
+                        this.navigateToLink(target);
+                    });
+                });
+            }
+
+            navigateToLink(target) {
+                // 查找目標檔案
+                const targetFile = this.currentVault.files.find(file => 
+                    file.title === target || file.name === target + '.md'
+                );
+
+                if (targetFile) {
+                    this.selectFile(targetFile.id);
+                }
+            }
+
+            showWelcomeContent() {
+                const titleElement = document.getElementById('document-title');
+                const contentElement = document.getElementById('document-content');
+                
+                titleElement.textContent = `歡迎使用 ${this.currentProject} 知識庫`;
+                
+                const stats = this.currentVault.statistics;
+                const welcomeHTML = `
+                    <div class="welcome-message">
+                        <h2>📚 專案概覽</h2>
+                        <div class="stats-grid">
+                            <div class="stat-card">
+                                <h3>總檔案數</h3>
+                                <div class="value">${stats.totalFiles}</div>
+                            </div>
+                            <div class="stat-card">
+                                <h3>連結數量</h3>
+                                <div class="value">${stats.totalLinks}</div>
+                            </div>
+                            <div class="stat-card">
+                                <h3>最後更新</h3>
+                                <div class="value">${stats.lastUpdated}</div>
+                            </div>
+                        </div>
+                        <p>選擇左側的檔案開始瀏覽知識庫內容</p>
+                    </div>
+                `;
+                
+                contentElement.innerHTML = welcomeHTML;
+            }
+
+            showError(message) {
+                const contentElement = document.getElementById('document-content');
+                contentElement.innerHTML = `<div class="error">${message}</div>`;
+            }
+        }
+
+        function toggleSection(sectionName) {
+            const items = document.getElementById(sectionName + '-items');
+            items.style.display = items.style.display === 'none' ? 'block' : 'none';
+        }
+
+        // 初始化應用程式
+        document.addEventListener('DOMContentLoaded', () => {
+            window.vaultViewer = new StaticVaultViewer();
+        });
+    </script>
+</body>
+</html>

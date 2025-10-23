@@ -1,0 +1,93 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual Environment
+venv/
+env/
+ENV/
+.venv
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Environment Variables
+.env
+.env.local
+.env.*.local
+config.json
+secrets.yaml
+*.key
+*.pem
+
+# Logs
+*.log
+logs/
+
+# Database
+*.db
+*.sqlite
+*.sqlite3
+chroma_db/
+*.pkl
+
+# Project Specific - 企業敏感資料
+projects/TR_info/
+projects/*/input_docs/
+projects/*/processed_docs/
+projects/*/obsidian_vault/
+projects/*/chroma_db/
+projects/*/pending_review/
+projects/*/approved_qa/
+projects/*/detailed_review/
+projects/*/needs_correction/
+converted_data/TR_info_*
+*TR_info*.jsonl
+*TR_info*.json
+
+# 保留 demo_project 作為範例
+!projects/demo_project/
+
+# Temporary files
+*.tmp
+*.temp
+.cache/
+.pytest_cache/
+
+# OS
+Thumbs.db
+.DS_Store
+
+# Node
+node_modules/
+npm-debug.log
+yarn-error.log
+
+# Build outputs
+*.pyc
+*.pyo
+dist/
+build/

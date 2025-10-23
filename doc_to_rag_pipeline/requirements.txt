@@ -1,0 +1,8 @@
+requests
+PyMuPDF
+python-docx
+openpyxl
+beautifulsoup4
+langchain-core
+langchain-community
+chromadb

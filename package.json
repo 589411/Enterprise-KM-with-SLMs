@@ -1,0 +1,16 @@
+{
+  "name": "gemini-sandbox",
+  "version": "1.0.0",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": "",
+  "dependencies": {
+    "@google/gemini-cli": "^0.1.9",
+    "bootstrap": "^5.3.7"
+  }
+}

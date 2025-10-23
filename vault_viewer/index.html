@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>企業知識庫 - Vault 檢視器</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- 左側導航面板 -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <h2>企業知識庫</h2>
+                <div class="project-selector">
+                    <label for="project-select">專案：</label>
+                    <select id="project-select">
+                        <option value="">選擇專案</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="sidebar-content">
+                <div class="file-tree">
+                    <div class="tree-section">
+                        <h3 class="tree-header" data-section="index">📋 索引</h3>
+                        <div class="tree-items" id="index-items"></div>
+                    </div>
+                    
+                    <div class="tree-section">
+                        <h3 class="tree-header" data-section="concepts">💡 概念</h3>
+                        <div class="tree-items" id="concepts-items"></div>
+                    </div>
+                    
+                    <div class="tree-section">
+                        <h3 class="tree-header" data-section="summaries">📝 重點整理</h3>
+                        <div class="tree-items" id="summaries-items"></div>
+                    </div>
+                    
+                    <div class="tree-section">
+                        <h3 class="tree-header" data-section="original">📄 原始文件</h3>
+                        <div class="tree-items" id="original-items"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 主要內容區域 -->
+        <div class="main-content">
+            <!-- 頂部工具列 -->
+            <div class="toolbar">
+                <div class="toolbar-left">
+                    <button id="toggle-sidebar" class="btn btn-icon" title="切換側邊欄">☰</button>
+                    <button id="toggle-graph" class="btn btn-icon" title="切換圖形檢視">🔗</button>
+                    <button id="refresh-data" class="btn btn-icon" title="重新整理">🔄</button>
+                </div>
+                
+                <div class="toolbar-center">
+                    <div class="search-box">
+                        <input type="text" id="search-input" placeholder="搜尋文件或概念...">
+                        <button id="search-btn" class="btn btn-icon">🔍</button>
+                    </div>
+                </div>
+                
+                <div class="toolbar-right">
+                    <button id="toggle-theme" class="btn btn-icon" title="切換主題">🌙</button>
+                    <button id="export-data" class="btn btn-icon" title="匯出資料">📤</button>
+                </div>
+            </div>
+
+            <!-- 內容檢視區域 -->
+            <div class="content-area">
+                <!-- 文件內容檢視 -->
+                <div class="document-view" id="document-view">
+                    <div class="document-header">
+                        <h1 id="document-title">歡迎使用企業知識庫檢視器</h1>
+                        <div class="document-meta">
+                            <span id="document-type"></span>
+                            <span id="document-tags"></span>
+                        </div>
+                    </div>
+                    
+                    <div class="document-content" id="document-content">
+                        <div class="welcome-message">
+                            <h2>🎉 歡迎使用企業知識庫檢視器</h2>
+                            <p>這是一個互動式的知識庫瀏覽器，讓您能夠：</p>
+                            <ul>
+                                <li>📖 瀏覽所有文件和概念</li>
+                                <li>🔗 查看知識關聯圖</li>
+                                <li>🔍 快速搜尋內容</li>
+                                <li>📊 分析知識結構</li>
+                            </ul>
+                            <p>請先選擇一個專案開始瀏覽。</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 關聯圖檢視 -->
+                <div class="graph-view" id="graph-view" style="display: none;">
+                    <div class="graph-controls">
+                        <button id="zoom-in" class="btn btn-sm">放大</button>
+                        <button id="zoom-out" class="btn btn-sm">縮小</button>
+                        <button id="reset-zoom" class="btn btn-sm">重置</button>
+                        <div class="graph-options">
+                            <label>
+                                <input type="checkbox" id="show-labels" checked> 顯示標籤
+                            </label>
+                            <label>
+                                <input type="checkbox" id="show-connections" checked> 顯示連結
+                            </label>
+                        </div>
+                    </div>
+                    <svg id="knowledge-graph"></svg>
+                </div>
+            </div>
+        </div>
+
+        <!-- 右側資訊面板 -->
+        <div class="info-panel" id="info-panel" style="display: none;">
+            <div class="panel-header">
+                <h3>文件資訊</h3>
+                <button id="close-panel" class="btn btn-icon">✕</button>
+            </div>
+            <div class="panel-content">
+                <div class="file-info">
+                    <h4>檔案詳情</h4>
+                    <div id="file-details"></div>
+                </div>
+                
+                <div class="related-files">
+                    <h4>相關文件</h4>
+                    <div id="related-list"></div>
+                </div>
+                
+                <div class="backlinks">
+                    <h4>反向連結</h4>
+                    <div id="backlinks-list"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 載入提示 -->
+    <div class="loading-overlay" id="loading-overlay">
+        <div class="loading-spinner"></div>
+        <p>載入中...</p>
+    </div>
+
+    <!-- JavaScript -->
+    <script src="vault-parser.js"></script>
+    <script src="graph-renderer.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

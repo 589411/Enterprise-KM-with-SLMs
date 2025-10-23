@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>企業知識庫檢視器 - 靜態版</title>
+    
+    <!-- External Dependencies -->
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+    
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div id="app">
+        <!-- Loading Screen -->
+        <div id="loading-screen" class="loading-screen">
+            <div class="loading-content">
+                <div class="loading-spinner"></div>
+                <h2>🧠 企業知識庫檢視器</h2>
+                <p>正在載入靜態數據...</p>
+            </div>
+        </div>
+
+        <!-- Main Interface -->
+        <div id="main-interface" class="main-interface" style="display: none;">
+            <!-- Header -->
+            <header class="header">
+                <div class="header-left">
+                    <h1>🧠 企業知識庫檢視器</h1>
+                    <span class="project-badge" id="current-project">靜態版本</span>
+                </div>
+                <div class="header-right">
+                    <div class="stats" id="stats">
+                        <span>📄 <span id="file-count">0</span> 檔案</span>
+                        <span>🔗 <span id="link-count">0</span> 連結</span>
+                    </div>
+                    <button id="theme-toggle" class="theme-toggle" title="切換主題">🌙</button>
+                    <button id="view-toggle" class="view-toggle" title="切換檢視模式">📊</button>
+                </div>
+            </header>
+
+            <!-- Main Content -->
+            <div class="main-content">
+                <!-- Sidebar -->
+                <aside class="sidebar" id="sidebar">
+                    <!-- Search -->
+                    <div class="search-container">
+                        <input type="text" id="search-input" placeholder="搜尋檔案... (按 / 快速搜尋)" class="search-input">
+                        <div class="search-results" id="search-results"></div>
+                    </div>
+
+                    <!-- File Tree -->
+                    <div class="file-tree" id="file-tree">
+                        <div class="loading">載入檔案結構中...</div>
+                    </div>
+                </aside>
+
+                <!-- Content Area -->
+                <main class="content-area" id="content-area">
+                    <!-- Document View -->
+                    <div class="document-view" id="document-view">
+                        <div class="welcome-screen">
+                            <h2>👋 歡迎使用企業知識庫檢視器</h2>
+                            <p>這是完全靜態的版本，可以部署到任何 web hosting 服務上。</p>
+                            <div class="welcome-features">
+                                <div class="feature">
+                                    <span class="feature-icon">📁</span>
+                                    <div>
+                                        <h3>檔案瀏覽</h3>
+                                        <p>使用左側檔案樹瀏覽所有文件</p>
+                                    </div>
+                                </div>
+                                <div class="feature">
+                                    <span class="feature-icon">🔍</span>
+                                    <div>
+                                        <h3>快速搜尋</h3>
+                                        <p>按 "/" 鍵或使用搜尋框快速找到內容</p>
+                                    </div>
+                                </div>
+                                <div class="feature">
+                                    <span class="feature-icon">📊</span>
+                                    <div>
+                                        <h3>知識圖譜</h3>
+                                        <p>點擊右上角圖表按鈕查看關聯圖</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="static-note">
+                                <h4>📢 靜態版本說明</h4>
+                                <p>此版本使用 <code>data.js</code> 檔案提供數據，您可以：</p>
+                                <ul>
+                                    <li>修改 <code>data.js</code> 來更新內容</li>
+                                    <li>部署到 GitHub Pages、Netlify 等免費平台</li>
+                                    <li>在企業內網直接使用，無需安裝 Python</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Graph View -->
+                    <div class="graph-view" id="graph-view" style="display: none;">
+                        <div class="graph-controls">
+                            <button id="center-graph" class="graph-btn">🎯 居中</button>
+                            <button id="reset-zoom" class="graph-btn">🔍 重置縮放</button>
+                            <div class="graph-search">
+                                <input type="text" id="graph-search-input" placeholder="搜尋節點...">
+                            </div>
+                        </div>
+                        <svg id="knowledge-graph"></svg>
+                    </div>
+                </main>
+            </div>
+        </div>
+    </div>
+
+    <!-- Data Source -->
+    <script src="data.js"></script>
+    
+    <!-- Application Scripts -->
+    <script src="static-vault-parser.js"></script>
+    <script src="graph-renderer.js"></script>
+    <script src="static-app.js"></script>
+
+    <script>
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            const app = new StaticVaultViewerApp();
+            app.initialize();
+        });
+    </script>
+</body>
+</html>
